@@ -365,6 +365,31 @@ automation:
         for:
           hours: 2
         id: pump_unavailable
+
+      # OPTIONAL SECOND OFFLINE TRIGGER, dual radio installs only.
+      # The Shelly 1 Gen4 runs Zigbee and WiFi at the same time. Z2M reports
+      # broker side availability, not device reachability, so the trigger above
+      # fires on a Z2M or MQTT reconnect but NOT when the relay itself loses
+      # power or drops off the mesh. If you have also added the relay to the
+      # Shelly integration over WiFi, that entity tracks reachability properly.
+      # To use it: uncomment the trigger below and change the offline branch
+      # condition from "id: pump_unavailable" to a list of both ids. Setup is
+      # in docs/11-shelly-setup.md. The entity_id below is a placeholder; yours
+      # contains your own relay MAC and will not match any other install.
+      #
+      # Note on the 2 hour hold, which applies to the Zigbee trigger above just
+      # as much: a state trigger's for: clock restarts on every Home Assistant
+      # restart and on every momentary unavailable, so if HA restarts more often
+      # than every 2 hours neither trigger will fire even with the relay dead.
+      # This branch is early warning, not one of the protections.
+      #
+      # - trigger: state
+      #   entity_id: switch.shelly1g4_xxxxxxxxxxxx
+      #   to: unavailable
+      #   for:
+      #     hours: 2
+      #   id: pump_unavailable_wifi
+
       - trigger: event
         event_type: mobile_app_notification_action
         event_data:
