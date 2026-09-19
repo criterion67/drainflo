@@ -34,6 +34,22 @@ That principle is worth more than the money. A cloud product is only as permanen
 - Force stops the pump if it ever runs longer than it should
 - Runs entirely locally over Zigbee or WiFi
 
+## Build it
+
+Seven steps. Each links to the detail, so you only read what you are actually doing.
+
+1. **Print two parts**, the box and the lid. [03 Enclosure](docs/03-enclosure.md)
+2. **Bolt the pump to the lid** and seat the relay in the box. [03 Enclosure](docs/03-enclosure.md)
+3. **Make six connections.** All 12V DC, no mains anywhere. [05 Wiring](docs/05-wiring.md)
+4. **Drill three holes.** Two in the vinegar jug cap, one in a spare cleanout cap. [04 Plumbing](docs/04-plumbing.md)
+5. **Set the relay's auto off** to 300 seconds, plus two other device settings. [11 Shelly setup](docs/11-shelly-setup.md)
+6. **Drop in the Home Assistant package** and change three values. [06 Home Assistant](docs/06-home-assistant.md)
+7. **Calibrate with water** over a sink, not with vinegar in the attic. [07 Calibration](docs/07-calibration.md)
+
+Then put the jug in a bucket, put a leak sensor in the bucket, and test it.
+
+The other documents are reference. [08 Safety](docs/08-safety.md) is the one to read before you start rather than after; [09 Troubleshooting](docs/09-troubleshooting.md) is where the undocumented Shelly behavior is written up; [10 ESPHome](docs/10-esphome.md) is an alternative controller if you would rather not buy a commercial relay.
+
 ## What it is not
 
 This is not a certified product. It is a pump moving liquid above your ceiling, and the thing preventing an overflow is software you are choosing to trust. **Read [docs/08-safety.md](docs/08-safety.md) before you build it.** Containment and a leak sensor are requirements, not suggestions.
