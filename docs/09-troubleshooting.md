@@ -23,7 +23,7 @@ It has dry contacts, but it is **AC powered only**. The spec sheet lists 110 to 
 
 Everything except the WiFi configuration is wiped when the firmware profile changes. Set any device side options **after** switching, not before.
 
-Also: **Zigbee OTA updates are not supported.** Update the firmware while it is still in WiFi or Bluetooth mode, because you cannot do it once it is on Zigbee without switching back.
+Also, if the device is on firmware older than 2.0.0: **Zigbee OTA is not available on 1.7.x.** Support was added in 2.0.0, dated 2026-07-13 in the [Shelly Gen2+ changelog](https://shelly-api-docs.shelly.cloud/gen2/changelog/). Update over WiFi or Bluetooth before switching, or you will have to switch the profile back to do it. From 2.0.0 onward Zigbee2MQTT exposes an update entity for the device.
 
 ---
 

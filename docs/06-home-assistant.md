@@ -6,7 +6,7 @@
 
 The Shelly 1 Gen4 ships in Matter profile and must be switched to Zigbee first.
 
-**Update the firmware before switching.** Zigbee OTA is not supported, so once it is on Zigbee you cannot update it without switching back.
+**Check the firmware version before switching.** Zigbee OTA support was added in firmware 2.0.0, dated 2026-07-13 in the [Shelly Gen2+ changelog](https://shelly-api-docs.shelly.cloud/gen2/changelog/). On 2.0.0 or later, Zigbee2MQTT exposes an update entity and the device can be updated over Zigbee alone. On 1.7.x or earlier it cannot, so update over WiFi or Bluetooth first or you will have to switch the profile back to do it.
 
 Two ways to switch:
 

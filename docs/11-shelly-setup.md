@@ -14,7 +14,7 @@ The Gen4 runs WiFi, Zigbee, Matter and Bluetooth. **It will run WiFi and Zigbee 
 | Device side auto off | **Yes** | **No** |
 | Availability tracking in HA | **Yes** | Depends on your Z2M settings |
 | Device web interface | Yes | No |
-| Firmware updates | Yes | No |
+| Firmware updates | Yes | Yes, from firmware 2.0.0 |
 
 **The auto off timer is the deciding factor.** See [09 Troubleshooting](09-troubleshooting.md) for the full finding, but in short: Zigbee mode silently ignores the timer, so if you only run Zigbee, nothing on the device will ever stop a stuck pump.
 
@@ -32,7 +32,7 @@ Go to **Settings > WiFi**, enter your network and password, and apply. The web i
 
 ## 2. Update the firmware
 
-Do this before anything else, because **Zigbee mode cannot do OTA updates.** If you switch to Zigbee first you have to switch back to update.
+Do this before switching to Zigbee if the device ships on firmware older than 2.0.0. **Zigbee OTA support was only added in 2.0.0**, dated 2026-07-13 in the [Shelly Gen2+ changelog](https://shelly-api-docs.shelly.cloud/gen2/changelog/), so on 1.7.x you would have to switch the profile back to WiFi to update. From 2.0.0 onward Zigbee2MQTT exposes an update entity and the device can be updated over Zigbee.
 
 Either from the device's own Settings, or from the Home Assistant update entity once the Shelly integration has it. Both trigger the same process.
 
