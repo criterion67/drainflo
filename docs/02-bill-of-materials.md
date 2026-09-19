@@ -88,7 +88,7 @@ Full detail in [10 ESPHome](10-esphome.md).
 
 ## Printed parts
 
-About 60 g of filament total. PLA is adequate for an attic in a temperate climate; consider PETG if yours runs very hot.
+About 60 g of filament total. PLA is fine if the enclosure sits in a conditioned closet or a temperate attic. Use PETG if it will sit somewhere that reaches roughly 50C, which a Gulf Coast attic does in summer; see the heat section in [07 Calibration](07-calibration.md).
 
 | File | Print time | Notes |
 |---|---|---|
