@@ -18,6 +18,9 @@
 #   * notify.mobile_app_pixel_9   -> your own notify target (appears 9 times)
 #   * switch.drainflo             -> your relay's entity_id (appears 11 times)
 #   * the 105 second delay        -> your calibrated dose time minus 5 seconds
+#     The delay is in script.drainflo_run_dose, further down this file. That
+#     script is the only place the calibration number appears, so it is the
+#     only thing you edit when your measured dose time differs.
 #
 # The "Quiet Notices" channel is an Android notification channel. On first use
 # it is created silent at low importance. If you are on iOS, remove the

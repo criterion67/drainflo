@@ -40,7 +40,9 @@ Copy [`homeassistant/packages/drainflo.yaml`](../homeassistant/packages/drainflo
 |---|---|---|
 | `notify.mobile_app_pixel_9` | 9 | Your own notify target |
 | `switch.drainflo` | 11 | Your relay's entity_id |
-| `delay: seconds: 105` | 1 | Your calibrated dose time minus 5 |
+| `delay: seconds: 105` in `script.drainflo_run_dose` | 1 | Your calibrated dose time minus 5 seconds |
+
+The delay is in `script.drainflo_run_dose`, inside the package file you just copied, `homeassistant/packages/drainflo.yaml`. That script is the only place the calibration number appears, so it is the only thing to edit. Do not change the 5 second settle delay in the same script; that one is relay verification, not calibration. See [07 Calibration](07-calibration.md).
 
 The `Quiet Notices` channel is Android specific. On first use Android creates it silent at low importance. **iOS users should remove the `channel` and `importance` keys** from the notification data blocks.
 
@@ -67,6 +69,7 @@ After the restart:
 
 | Entity | Purpose |
 |---|---|
+| `script.drainflo_run_dose` | The whole dose: reachability check, pump on, verification, timed run, pump off, counter decrement, notification. **The only place the calibration number lives.** Called by the scheduled dose and by a manual run |
 | `script.drainflo_dose_complete` | Updates the next dose readout, logs |
 | `script.drainflo_refilled` | Resets the budget to 16 |
 | `script.drainflo_refill_snooze` | Pushes the snooze out 7 days |

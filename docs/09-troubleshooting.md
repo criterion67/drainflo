@@ -66,9 +66,9 @@ It is open loop. Home Assistant cannot see inside the jug. If you refilled witho
 
 ### "Pump did not start" notification, but the relay looks fine
 
-The automation commands the relay on, waits 5 seconds, then checks whether it reports on. A slow or congested Zigbee network can miss that window.
+`script.drainflo_run_dose` commands the relay on, waits 5 seconds, then checks whether it reports on. A slow or congested Zigbee network can miss that window.
 
-Check the relay's link quality. If it is consistently poor, either improve the mesh with a router closer to the attic, or lengthen the 5 second settle delay in the automation.
+Check the relay's link quality. If it is consistently poor, either improve the mesh with a router closer to the attic, or lengthen the 5 second settle delay in that script.
 
 ### The pump fault warning will not clear
 
@@ -83,4 +83,4 @@ Check, in order:
 1. Was `switch.drainflo` available at 05:00? Look at its history.
 2. Is `automation.drainflo_dosing` enabled?
 3. Did you get a fault notification? Check `input_boolean.drainflo_pump_fault`.
-4. Check the automation trace in Home Assistant, which will show which branch ran and where it stopped.
+4. Check the traces, and note there are two of them. The trace on `automation.drainflo_dosing` shows which branch ran and that it called `script.drainflo_run_dose`. **That call will look successful even when the dose failed**, because the failure happens inside the script. The reason a dose did not complete is in the script's own trace, so open that one as well.

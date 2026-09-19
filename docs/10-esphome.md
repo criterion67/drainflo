@@ -100,6 +100,6 @@ That second layer is the entire reason to choose this over the Zigbee relay. See
 
 The package in `homeassistant/packages/drainflo.yaml` switches `switch.drainflo`. The ESPHome device does not expose a switch, it exposes a button.
 
-Change the dose branch to press `button.drainflo_dispense_dose` instead of toggling a switch, and drop the delay and the turn off, since the device handles its own timing. The safety cutoff and startup force off branches become redundant but are harmless to leave in place.
+Edit `script.drainflo_run_dose`, which is where the dose sequence lives, to press `button.drainflo_dispense_dose` instead of toggling a switch, and drop the run delay and the turn off from it, since the device handles its own timing. The safety cutoff and startup force off branches in `automation.drainflo_dosing` become redundant but are harmless to leave in place.
 
 **Containment is still required.** A hardware watchdog reduces the risk, it does not remove it.
