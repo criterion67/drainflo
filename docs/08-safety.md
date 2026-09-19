@@ -36,19 +36,22 @@ Four layers, in order from first to last.
 
 **4. Physical containment.** The jug sits in a bucket larger than the jug. Even if every software layer fails, the vinegar that is not already in the drain line ends up in the bucket.
 
-**The gap that remains:** Home Assistant down for an extended period with the relay closed. Layers 1 to 3 are all software. Layer 4 is what stands between that scenario and your ceiling.
+**The gap that remains on a Zigbee only install:** Home Assistant down for an extended period with the relay closed. Layers 1 to 3 are all software. Layer 4 is what stands between that scenario and your ceiling.
+
+**A fifth layer, if you run WiFi.** The Gen4 runs WiFi and Zigbee simultaneously, and the WiFi web interface exposes a real auto off that the relay counts down itself. The reference build has it set to 300 seconds. That closes the gap above, because a dead network or a crashed Home Assistant no longer prevents the pump stopping. Setup is in [11 Shelly setup](11-shelly-setup.md). **If you are running Zigbee only, you do not have this** and the gap stands as written.
 
 ## Requirements, not suggestions
 
 - **A containment vessel that holds more than the jug does.** A 1 gallon jug goes in a 2 gallon bucket.
 - **A leak sensor in the bottom of that vessel.** Containment without detection just delays the discovery.
 - **Do not skip the safety cutoff automation.** It is in the package for a reason.
+- **If the relay is on WiFi, set its auto off.** 300 seconds. It is the only protection that does not depend on Home Assistant being alive.
 
 ## If you want a real hardware watchdog
 
 Two options:
 
-**Run the relay on WiFi instead of Zigbee.** The Shelly's web interface exposes a genuine auto off setting that the device enforces itself. Set it to 300 seconds. Verify it actually works by watching a test dose before you trust it.
+**Run the relay on WiFi as well as Zigbee.** The Gen4 does both at once, so this costs you nothing. The Shelly's web interface exposes a genuine auto off setting that the device enforces itself. Set it to 300 seconds. Verify it actually works by watching a test dose before you trust it.
 
 **Use the ESPHome controller instead.** [esphome/drainflo.yaml](../esphome/drainflo.yaml) enforces a hard maximum runtime on the microcontroller itself. A dead network or a crashed Home Assistant does not affect it.
 

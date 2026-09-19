@@ -83,9 +83,9 @@ About 60 g of filament all in. Print settings and orientation in [03 Enclosure](
 
 **The Shelly 1 Gen4 exposes no auto off timer when running in Zigbee mode.** The Zigbee `on_time` attribute is silently ignored: send it and the relay turns on and stays on. This is not documented by Shelly and it is the single most important thing to understand about this build, because it means the off command depends entirely on Home Assistant being alive.
 
-DrainFlo compensates with three independent software cutoffs plus physical containment. Full detail in [docs/08-safety.md](docs/08-safety.md) and [docs/09-troubleshooting.md](docs/09-troubleshooting.md).
+DrainFlo compensates with three independent software cutoffs plus physical containment. The reference build also runs WiFi alongside Zigbee, which the Gen4 does simultaneously, and sets the 300 second auto off the WiFi side exposes, so it has a device enforced cutoff as well. A Zigbee only install does not. Full detail in [docs/08-safety.md](docs/08-safety.md) and [docs/09-troubleshooting.md](docs/09-troubleshooting.md).
 
-If you want a device side watchdog, either run the relay on WiFi instead of Zigbee, where the Shelly web interface exposes a real auto off, or use the [ESPHome controller](docs/10-esphome.md), which enforces its own maximum runtime on the microcontroller with no network involved.
+If you want a device side watchdog, either run the relay on WiFi as well as Zigbee, which the Gen4 does simultaneously, where the Shelly web interface exposes a real auto off, or use the [ESPHome controller](docs/10-esphome.md), which enforces its own maximum runtime on the microcontroller with no network involved.
 
 ---
 

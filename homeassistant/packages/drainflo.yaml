@@ -26,9 +26,18 @@
 # it is created silent at low importance. If you are on iOS, remove the
 # channel/importance keys from the data blocks.
 #
-# READ docs/08-safety.md BEFORE RUNNING THIS. The relay in the reference build
-# has no device side auto off, so the cutoffs below are the only thing that
-# stops a stuck pump.
+# READ docs/08-safety.md BEFORE RUNNING THIS.
+#
+# The Zigbee path alone exposes no device side auto off. The Gen4 silently
+# ignores the on_time attribute, so on a Zigbee only install the software
+# cutoffs below plus physical containment are the only things that stop a
+# stuck pump.
+#
+# The reference build runs Zigbee and WiFi at the same time and has a 300
+# second auto off set on the WiFi side, which the relay enforces itself with
+# no network involved. docs/11-shelly-setup.md covers that setup, and
+# docs/06-home-assistant.md points at it too. If you are not running WiFi,
+# you do not have that protection.
 # =============================================================================
 
 input_boolean:

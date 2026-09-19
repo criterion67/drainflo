@@ -11,9 +11,9 @@
 **Cause.** The Gen4 firmware in Zigbee profile does not implement the OnOff cluster's timed off behavior. Zigbee2MQTT exposes only a plain on/off state for it, with no countdown, auto off or `on_time` entity.
 
 **Workarounds.**
-- Accept it and rely on the software cutoffs in the package. This is what the reference build does.
-- Run the relay on WiFi, where the Shelly web interface has a working auto off.
-- Use the ESPHome controller, which enforces its own runtime limit.
+- Run the relay on WiFi as well as Zigbee. The Gen4 does both at once, and the WiFi web interface exposes a genuine auto off that the device enforces itself. **This is what the reference build does**, with auto off set to 300 seconds. See [11 Shelly setup](11-shelly-setup.md).
+- Use the ESPHome controller, which enforces its own runtime limit on the microcontroller.
+- Accept it and rely on the software cutoffs in the package plus physical containment. A Zigbee only install has nothing else, so containment stops being a backstop and becomes the last line.
 
 ### Shelly 1 Mini Gen4 will not work in this build
 
