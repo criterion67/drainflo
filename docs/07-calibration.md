@@ -38,6 +38,18 @@ Peristaltic tubing takes a set where the rollers compress it, and flow drops ove
 
 **If a cup starts taking noticeably longer, that is your signal to replace the pump tube**, not just to increase the dose time.
 
+## Heat, and why the re measurement matters more in a hot attic
+
+What follows is one install's measurement in a Gulf Coast attic, not a general claim. Your attic will differ.
+
+In the reference build an Aqara temperature sensor sits about 24 inches from the pump enclosure, so it reads attic air at the pump platform rather than up at the ridge. On 18 and 19 September 2026 it recorded daily peaks of 49.8C and 51.8C. The Kamoer NKP is rated 0 to 40C, so ambient at the pump runs roughly 10 to 12C over the rating every afternoon. September is not the worst of it; July and August are hotter.
+
+Dosing at 05:00 is a deliberate response to that. Measured ambient at 05:00 was about 20C, well inside the rating, so the pump does its 110 seconds of work at the coolest hour of the day. The rating is exceeded at rest, not under load.
+
+The expected cost of that heat soak is tube life rather than motor life. Silicone takes a set faster when it sits hot between runs, and a tube that has taken a set delivers less per second. So the annual re measurement above is not a formality in an install like this one. If a cup starts taking noticeably longer, replace the tube rather than raising the dose time.
+
+Worth noting the relay's own temperature sensor is not a substitute for this measurement. The Shelly reports its internal chip temperature, which ran 27F above ambient at the afternoon peak and 38F above it at 05:00. The offset is not constant, so there is no single correction that turns it into an ambient reading.
+
 ## Vinegar versus water
 
 Close enough. At 5 percent acetic acid the viscosity is near identical to water, so the number transfers.
