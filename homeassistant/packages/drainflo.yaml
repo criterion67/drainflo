@@ -12,15 +12,22 @@
 #   2. Drop this file in config/packages/drainflo.yaml
 #   3. Restart Home Assistant
 #   4. Set input_number.drainflo_doses_remaining to 16 (a full gallon)
-#   5. Set input_datetime.drainflo_next_dose to the 15th of next month
+#   5. Set input_datetime.drainflo_next_dose to the configured dose day
+#      (input_number.drainflo_dose_day, 15th by default) of next month
 #
-# BEFORE YOU USE THIS, CHANGE THESE THREE THINGS
+# BEFORE YOU USE THIS, CHANGE THESE TWO THINGS
 #   * notify.mobile_app_pixel_9   -> your own notify target (appears 9 times)
 #   * switch.drainflo             -> your relay's entity_id (appears 11 times)
-#   * the 105 second delay        -> your calibrated dose time minus 5 seconds
-#     The delay is in script.drainflo_run_dose, further down this file. That
-#     script is the only place the calibration number appears, so it is the
-#     only thing you edit when your measured dose time differs.
+#
+# EVERYTHING ELSE IS SET IN THE HOME ASSISTANT UI, NOT IN THIS FILE
+#   * input_number.drainflo_dose_seconds -> your calibrated dose time minus 5
+#     seconds. Defaults to 105 (the reference build's number). See
+#     docs/07-calibration.md. This is the only place the calibration number
+#     needs to be set; script.drainflo_run_dose reads it at run time.
+#   * input_datetime.drainflo_dose_time  -> time of day the monthly dose runs.
+#     Defaults to 05:00:00.
+#   * input_number.drainflo_dose_day     -> day of month the dose runs on.
+#     Defaults to 15.
 #
 # The "Quiet Notices" channel is an Android notification channel. On first use
 # it is created silent at low importance. If you are on iOS, remove the
@@ -59,6 +66,25 @@ input_number:
     unit_of_measurement: doses
     mode: box
 
+  drainflo_dose_seconds:
+    name: DrainFlo Dose Duration
+    icon: mdi:timer-sand
+    min: 5
+    max: 290
+    step: 1
+    initial: 105
+    unit_of_measurement: s
+    mode: box
+
+  drainflo_dose_day:
+    name: DrainFlo Dose Day of Month
+    icon: mdi:calendar-clock
+    min: 1
+    max: 28
+    step: 1
+    initial: 15
+    mode: box
+
 input_datetime:
   drainflo_refill_snooze_until:
     name: DrainFlo Refill Snooze Until
@@ -72,6 +98,13 @@ input_datetime:
     has_date: true
     has_time: false
 
+  drainflo_dose_time:
+    name: DrainFlo Dose Time
+    icon: mdi:clock-outline
+    has_date: false
+    has_time: true
+    initial: "05:00:00"
+
 # =============================================================================
 # SCRIPTS
 # =============================================================================
@@ -83,18 +116,21 @@ script:
     mode: single
     description: >-
       Records that the drain line has been dosed and updates the next dose
-      readout to the 15th of the following month. That helper does not gate
-      anything; the dosing automation fires on a day of month condition. It
-      exists so a dashboard can show when the next dose falls. The date is
-      computed as first of this month plus 32 days forced to day 15, which
-      lands correctly in every month including February.
+      readout to the configured dose day of the following month. That helper
+      does not gate anything; the dosing automation fires on a day of month
+      condition. It exists so a dashboard can show when the next dose falls.
+      The date is computed as first of this month plus 32 days forced to the
+      day in input_number.drainflo_dose_day, which lands correctly in every
+      month including February as long as that day is 28 or lower, which the
+      helper's max enforces.
     sequence:
-      - alias: Set the readout to the 15th of next month
+      - alias: Set the readout to the configured dose day of next month
         action: input_datetime.set_datetime
         target:
           entity_id: input_datetime.drainflo_next_dose
         data:
-          date: "{{ (now().replace(day=1) + timedelta(days=32)).replace(day=15).strftime('%Y-%m-%d') }}"
+          date: >-
+            {{ (now().replace(day=1) + timedelta(days=32)).replace(day=states('input_number.drainflo_dose_day') | int).strftime('%Y-%m-%d') }}
       - alias: Record the dose in the logbook
         action: logbook.log
         data:
@@ -102,7 +138,7 @@ script:
           entity_id: input_datetime.drainflo_next_dose
           message: >-
             Drain line dosed. Next dose
-            {{ (now().replace(day=1) + timedelta(days=32)).replace(day=15).strftime('%B %-d, %Y') }}.
+            {{ (now().replace(day=1) + timedelta(days=32)).replace(day=states('input_number.drainflo_dose_day') | int).strftime('%B %-d, %Y') }}.
 
   drainflo_run_dose:
     alias: DrainFlo - Run Dose
@@ -114,9 +150,11 @@ script:
       update and notification.
 
       Called from two places in automation.drainflo_dosing: the scheduled branch
-      and the manual default branch. The dose logic and the calibration number
-      therefore live in exactly one place, so if the pump tube is replaced and
-      the flow rate changes, the delay below is the only thing to edit.
+      and the manual default branch. The dose logic lives in exactly one place,
+      and the calibration number itself lives in input_number.drainflo_dose_seconds,
+      so if the pump tube is replaced and the flow rate changes, that helper in
+      the Home Assistant UI is the only thing to edit. Defaults to 105 seconds,
+      the reference build's measured number.
 
       A commanded dose is never assumed to have worked. The switch is checked
       before commanding and again 5 seconds after turn on. Either check failing
@@ -166,10 +204,11 @@ script:
                 entity_id: switch.drainflo
                 state: "on"
             then:
-              # ---- CALIBRATION: set this to your dose time minus 5 ----
+              # ---- CALIBRATION: input_number.drainflo_dose_seconds in the
+              # Home Assistant UI, not here. Defaults to 105. ----
               - alias: Run the remaining seconds of the dose
                 delay:
-                  seconds: 105
+                  seconds: "{{ states('input_number.drainflo_dose_seconds') | float }}"
               - alias: Stop the pump
                 action: switch.turn_off
                 target:
@@ -189,9 +228,12 @@ script:
                 data:
                   title: DrainFlo dosed the drain line
                   message: >-
-                    1 cup of vinegar dosed at {{ now().strftime('%-I:%M %p') }}.
+                    {%- set d = states('input_number.drainflo_dose_day') | int -%}
+                    {%- set suffix = 'st' if d in [1, 21] else ('nd' if d in [2, 22] else ('rd' if d in [3, 23] else 'th')) -%}
+                    Vinegar dosed at {{ now().strftime('%-I:%M %p') }}
+                    ({{ states('input_number.drainflo_dose_seconds') | int }}s run time).
                     {{ states('input_number.drainflo_doses_remaining') | int }}
-                    doses left in the jug. Next dose on the 15th of next month.
+                    doses left in the jug. Next dose on the {{ d }}{{ suffix }} of next month.
                   data:
                     tag: drainflo_dose_complete
                     channel: Quiet Notices
@@ -327,13 +369,18 @@ automation:
     mode: parallel
     max: 10
     description: >-
-      Doses the condensate drain line with 1 cup of distilled white vinegar at
-      05:00 on the 15th of every month.
+      Doses the condensate drain line once a month, at the time and on the day
+      of month set by input_datetime.drainflo_dose_time and
+      input_number.drainflo_dose_day. Both default to this build's original
+      schedule, 05:00 on the 15th.
 
-      SCHEDULE. A day of month template condition, because Home Assistant has
-      no native day of month condition. 05:00 is chosen because the attic is
-      near its daily minimum then, which matters since these pumps are
-      typically rated only to 40C.
+      SCHEDULE. The time trigger below points at input_datetime.drainflo_dose_time
+      instead of a literal time, and the day of month check inside the
+      scheduled branch reads input_number.drainflo_dose_day, because Home
+      Assistant has no native day of month condition. 05:00 is the reference
+      build's default because the attic is near its daily minimum then, which
+      matters since these pumps are typically rated only to 40C. Change either
+      helper in the UI; nothing here needs editing for a schedule change.
 
       NO DEVICE SIDE WATCHDOG. The Shelly 1 Gen4 exposes no auto off over
       Zigbee; the on_time attribute is silently ignored. The off command
@@ -360,7 +407,7 @@ automation:
       2026-09-19 and cost two unwanted doses before it was caught.
     triggers:
       - trigger: time
-        at: "05:00:00"
+        at: input_datetime.drainflo_dose_time
         id: scheduled_dose
       - trigger: state
         entity_id: switch.drainflo
@@ -411,16 +458,17 @@ automation:
     actions:
       - choose:
           # -------------------------------------------------------------------
-          - alias: Nightly 05:00 check, dose only when it is the 15th
+          - alias: Scheduled time check, dose only on the configured day of month
             conditions:
               - condition: trigger
                 id: scheduled_dose
             sequence:
-              - alias: Dose only on the 15th; any other day this branch does nothing
+              - alias: Dose only on the configured day; any other day this branch does nothing
                 if:
-                  - alias: Today is the 15th of the month
+                  - alias: Today is the configured dose day of the month
                     condition: template
-                    value_template: "{{ now().day == 15 }}"
+                    value_template: >-
+                      {{ now().day == states('input_number.drainflo_dose_day') | int }}
                 then:
                   - alias: Hand off to the shared dose routine
                     action: script.drainflo_run_dose
@@ -443,8 +491,10 @@ automation:
                 data:
                   title: DrainFlo pump stuck on
                   message: >-
-                    The pump ran past 6 minutes against a 110 second dose and
-                    has been force stopped. Check the containment bucket.
+                    The pump ran past 6 minutes against a
+                    {{ states('input_number.drainflo_dose_seconds') | int + 5 }}
+                    second dose and has been force stopped. Check the
+                    containment bucket.
                   data:
                     tag: drainflo_pump_fault
                     channel: alarm_stream
@@ -484,8 +534,8 @@ automation:
                   title: DrainFlo relay offline
                   message: >-
                     switch.drainflo has been unavailable for 2 hours. If it is
-                    still offline at 05:00 on the 15th the monthly dose will be
-                    skipped.
+                    still offline at the scheduled dose time on the configured
+                    day of month the monthly dose will be skipped.
                   data:
                     tag: drainflo_pump_fault
                     channel: Quiet Notices
