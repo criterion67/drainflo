@@ -26,7 +26,7 @@
 #   their minimums (a 5 second dose at 00:00 on the 1st).
 #
 # BEFORE YOU USE THIS, CHANGE THESE TWO THINGS
-#   * notify.mobile_app_pixel_9   -> your own notify target (appears 9 times)
+#   * notify.mobile_app_pixel_9   -> your own notify target (appears 10 times)
 #   * switch.drainflo             -> your relay's entity_id (appears 11 times)
 #
 # EVERYTHING ELSE IS SET IN THE HOME ASSISTANT UI, NOT IN THIS FILE
