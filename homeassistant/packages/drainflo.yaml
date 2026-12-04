@@ -163,6 +163,13 @@ script:
       the Home Assistant UI is the only thing to edit. The reference build's
       measured number is 105 seconds.
 
+      The dose duration helper is checked first, before anything else. If it is
+      unknown, unavailable or otherwise not a number, the run delay template
+      would error after the pump is already on, the turn off step would never
+      run, and only the relay's own auto off would stop the pump. So an invalid
+      value raises the fault flag and stops the script without the pump ever
+      being commanded on.
+
       A commanded dose is never assumed to have worked. The switch is checked
       before commanding and again 5 seconds after turn on. Either check failing
       raises the fault flag and leaves the counter untouched, because a dose that
@@ -171,6 +178,33 @@ script:
       mode is single, so a second call while a dose is already running is dropped
       rather than stacking two runs on the same pump.
     sequence:
+      - alias: Only dose if the dose duration is a valid number
+        if:
+          - condition: template
+            value_template: >-
+              {{ not is_number(states('input_number.drainflo_dose_seconds')) }}
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.drainflo_pump_fault
+          - action: notify.mobile_app_pixel_9
+            data:
+              title: DrainFlo could not dose
+              message: >-
+                input_number.drainflo_dose_seconds is
+                {{ states('input_number.drainflo_dose_seconds') }}, not a
+                number, so the pump was never turned on and the counter was
+                left alone. Set the dose duration, then dose manually or
+                dismiss.
+              data:
+                tag: drainflo_pump_fault
+                channel: Quiet Notices
+                importance: low
+                notification_icon: mdi:pump-off
+                actions:
+                  - action: DRAINFLO_FAULT_DISMISS
+                    title: Dismiss
+          - stop: Dose duration helper is not a valid number
       - alias: Only dose if the relay is actually reachable
         if:
           - condition: state
@@ -475,7 +509,7 @@ automation:
                   - alias: Today is the configured dose day of the month
                     condition: template
                     value_template: >-
-                      {{ now().day == states('input_number.drainflo_dose_day') | int }}
+                      {{ now().day == states('input_number.drainflo_dose_day') | int(0) }}
                 then:
                   - alias: Hand off to the shared dose routine
                     action: script.drainflo_run_dose
@@ -498,9 +532,10 @@ automation:
                 data:
                   title: DrainFlo pump stuck on
                   message: >-
+                    {%- set s = states('input_number.drainflo_dose_seconds') -%}
                     The pump ran past 6 minutes against a
-                    {{ states('input_number.drainflo_dose_seconds') | int + 5 }}
-                    second dose and has been force stopped. Check the
+                    {{ (s | int + 5) ~ ' second' if is_number(s) else 'configured' }}
+                    dose and has been force stopped. Check the
                     containment bucket.
                   data:
                     tag: drainflo_pump_fault
