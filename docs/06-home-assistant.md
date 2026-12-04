@@ -38,7 +38,7 @@ Copy [`homeassistant/packages/drainflo.yaml`](../homeassistant/packages/drainflo
 
 | Placeholder | Occurrences | Change to |
 |---|---|---|
-| `notify.mobile_app_pixel_9` | 9 | Your own notify target |
+| `notify.mobile_app_pixel_9` | 10 | Your own notify target |
 | `switch.drainflo` | 11 | Your relay's entity_id |
 
 The calibration number and the schedule are no longer edited in the YAML file. They live in Home Assistant helpers instead, so you set them from the UI (Settings > Devices & Services > Helpers, or by opening the entity). The values are restored across restarts and survive package updates:
