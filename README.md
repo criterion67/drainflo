@@ -43,7 +43,7 @@ Seven steps. Each links to the detail, so you only read what you are actually do
 3. **Make six connections.** All 12V DC, no mains anywhere. [05 Wiring](docs/05-wiring.md)
 4. **Drill three holes.** Two in the vinegar jug cap, one in a spare cleanout cap. [04 Plumbing](docs/04-plumbing.md)
 5. **Set the relay's auto off** to 300 seconds, plus two other device settings. [11 Shelly setup](docs/11-shelly-setup.md)
-6. **Drop in the Home Assistant package** and change three values. [06 Home Assistant](docs/06-home-assistant.md)
+6. **Drop in the Home Assistant package**, change two values, and set the dose helpers. [06 Home Assistant](docs/06-home-assistant.md)
 7. **Calibrate with water** over a sink, not with vinegar in the attic. [07 Calibration](docs/07-calibration.md)
 
 Then put the jug in a bucket, put a leak sensor in the bucket, and test it.

@@ -12,8 +12,18 @@
 #   2. Drop this file in config/packages/drainflo.yaml
 #   3. Restart Home Assistant
 #   4. Set input_number.drainflo_doses_remaining to 16 (a full gallon)
-#   5. Set input_datetime.drainflo_next_dose to the configured dose day
-#      (input_number.drainflo_dose_day, 15th by default) of next month
+#   5. Set input_number.drainflo_dose_seconds to your calibrated dose time
+#      minus 5 seconds (105 for the reference build)
+#   6. Set input_datetime.drainflo_dose_time to the time of day to dose
+#      (05:00:00 for the reference build)
+#   7. Set input_number.drainflo_dose_day to the day of month to dose
+#      (15 for the reference build, 28 at most)
+#   8. Set input_datetime.drainflo_next_dose to that day of next month
+#
+#   Steps 5 to 7 are not given an initial value in this file on purpose. In
+#   Home Assistant an initial value is reapplied on every restart, which would
+#   silently undo a calibration set in the UI. Until they are set they sit at
+#   their minimums (a 5 second dose at 00:00 on the 1st).
 #
 # BEFORE YOU USE THIS, CHANGE THESE TWO THINGS
 #   * notify.mobile_app_pixel_9   -> your own notify target (appears 9 times)
@@ -21,13 +31,13 @@
 #
 # EVERYTHING ELSE IS SET IN THE HOME ASSISTANT UI, NOT IN THIS FILE
 #   * input_number.drainflo_dose_seconds -> your calibrated dose time minus 5
-#     seconds. Defaults to 105 (the reference build's number). See
-#     docs/07-calibration.md. This is the only place the calibration number
-#     needs to be set; script.drainflo_run_dose reads it at run time.
+#     seconds. 105 for the reference build. See docs/07-calibration.md. This
+#     is the only place the calibration number needs to be set;
+#     script.drainflo_run_dose reads it at run time.
 #   * input_datetime.drainflo_dose_time  -> time of day the monthly dose runs.
-#     Defaults to 05:00:00.
+#     05:00:00 for the reference build.
 #   * input_number.drainflo_dose_day     -> day of month the dose runs on.
-#     Defaults to 15.
+#     15 for the reference build.
 #
 # The "Quiet Notices" channel is an Android notification channel. On first use
 # it is created silent at low importance. If you are on iOS, remove the
@@ -72,7 +82,6 @@ input_number:
     min: 5
     max: 290
     step: 1
-    initial: 105
     unit_of_measurement: s
     mode: box
 
@@ -82,7 +91,6 @@ input_number:
     min: 1
     max: 28
     step: 1
-    initial: 15
     mode: box
 
 input_datetime:
@@ -103,7 +111,6 @@ input_datetime:
     icon: mdi:clock-outline
     has_date: false
     has_time: true
-    initial: "05:00:00"
 
 # =============================================================================
 # SCRIPTS
@@ -153,8 +160,8 @@ script:
       and the manual default branch. The dose logic lives in exactly one place,
       and the calibration number itself lives in input_number.drainflo_dose_seconds,
       so if the pump tube is replaced and the flow rate changes, that helper in
-      the Home Assistant UI is the only thing to edit. Defaults to 105 seconds,
-      the reference build's measured number.
+      the Home Assistant UI is the only thing to edit. The reference build's
+      measured number is 105 seconds.
 
       A commanded dose is never assumed to have worked. The switch is checked
       before commanding and again 5 seconds after turn on. Either check failing
@@ -205,7 +212,7 @@ script:
                 state: "on"
             then:
               # ---- CALIBRATION: input_number.drainflo_dose_seconds in the
-              # Home Assistant UI, not here. Defaults to 105. ----
+              # Home Assistant UI, not here. 105 for the reference build. ----
               - alias: Run the remaining seconds of the dose
                 delay:
                   seconds: "{{ states('input_number.drainflo_dose_seconds') | float }}"
@@ -371,14 +378,14 @@ automation:
     description: >-
       Doses the condensate drain line once a month, at the time and on the day
       of month set by input_datetime.drainflo_dose_time and
-      input_number.drainflo_dose_day. Both default to this build's original
-      schedule, 05:00 on the 15th.
+      input_number.drainflo_dose_day. The reference build uses 05:00 on the
+      15th.
 
       SCHEDULE. The time trigger below points at input_datetime.drainflo_dose_time
       instead of a literal time, and the day of month check inside the
       scheduled branch reads input_number.drainflo_dose_day, because Home
-      Assistant has no native day of month condition. 05:00 is the reference
-      build's default because the attic is near its daily minimum then, which
+      Assistant has no native day of month condition. The reference build uses
+      05:00 because the attic is near its daily minimum then, which
       matters since these pumps are typically rated only to 40C. Change either
       helper in the UI; nothing here needs editing for a schedule change.
 

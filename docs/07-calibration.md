@@ -32,7 +32,7 @@ The reference build measured **105 seconds per cup**, roughly 135 mL/min, and us
 
 The dose sequence lives in `script.drainflo_run_dose`, and that script reads `input_number.drainflo_dose_seconds` for the run time, so that helper is the single place the calibration number exists. The scheduled dose and a manual run both call the script, and so does anything else you point at it, such as the NFC tag on the vinegar bottle in the reference build. Setting the helper once, from the Home Assistant UI, covers all of them; you do not edit the script itself.
 
-The script holds two delays. The first is a fixed 5 second settle after turn on, which exists so the relay has time to report its state back for verification; leave it alone. The second is the run delay, driven by `input_number.drainflo_dose_seconds`, and that is your calibration. For a 110 second total dose, set the helper to 105 (its default). If your dose time is different, change the helper's value, not the YAML.
+The script holds two delays. The first is a fixed 5 second settle after turn on, which exists so the relay has time to report its state back for verification; leave it alone. The second is the run delay, driven by `input_number.drainflo_dose_seconds`, and that is your calibration. For a 110 second total dose, set the helper to 105. If your dose time is different, change the helper's value, not the YAML.
 
 ## Re measure occasionally
 
