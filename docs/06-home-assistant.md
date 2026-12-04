@@ -34,15 +34,22 @@ homeassistant:
 
 Copy [`homeassistant/packages/drainflo.yaml`](../homeassistant/packages/drainflo.yaml) into `config/packages/` and restart Home Assistant.
 
-### Three things to change first
+### Two things to change first
 
 | Placeholder | Occurrences | Change to |
 |---|---|---|
 | `notify.mobile_app_pixel_9` | 9 | Your own notify target |
 | `switch.drainflo` | 11 | Your relay's entity_id |
-| `delay: seconds: 105` in `script.drainflo_run_dose` | 1 | Your calibrated dose time minus 5 seconds |
 
-The delay is in `script.drainflo_run_dose`, inside the package file you just copied, `homeassistant/packages/drainflo.yaml`. That script is the only place the calibration number appears, so it is the only thing to edit. Do not change the 5 second settle delay in the same script; that one is relay verification, not calibration. See [07 Calibration](07-calibration.md).
+The calibration number and the schedule are no longer edited in the YAML file. They live in Home Assistant helpers instead, so you set them from the UI (Settings > Devices & Services > Helpers, or by opening the entity). The values are restored across restarts and survive package updates:
+
+| Helper | Purpose | Reference build |
+|---|---|---|
+| `input_number.drainflo_dose_seconds` | Pump run time per dose, i.e. your calibrated dose time minus 5 seconds | 105 s |
+| `input_datetime.drainflo_dose_time` | Time of day the monthly dose runs | 05:00:00 |
+| `input_number.drainflo_dose_day` | Day of month the dose runs on | 15 |
+
+`script.drainflo_run_dose` reads `input_number.drainflo_dose_seconds` at run time, so it is the only place the calibration number needs to be set. Do not touch the 5 second settle delay in that script; that one is relay verification, not calibration. See [07 Calibration](07-calibration.md).
 
 The `Quiet Notices` channel is Android specific. On first use Android creates it silent at low importance. **iOS users should remove the `channel` and `importance` keys** from the notification data blocks.
 
@@ -51,7 +58,14 @@ The `Quiet Notices` channel is Android specific. On first use Android creates it
 After the restart:
 
 - `input_number.drainflo_doses_remaining` to **16** for a full gallon
-- `input_datetime.drainflo_next_dose` to **the 15th of next month**
+- `input_number.drainflo_dose_seconds` to **your calibrated dose time minus 5 seconds** (105 for the reference build)
+- `input_datetime.drainflo_dose_time` to **the time of day to dose** (05:00:00 for the reference build)
+- `input_number.drainflo_dose_day` to **the day of month to dose** (15 for the reference build)
+- `input_datetime.drainflo_next_dose` to **that day of next month**
+
+The package deliberately gives the dose helpers no `initial` value. Home Assistant reapplies `initial` on every restart, which would silently undo a calibration you set in the UI. Until you set them they sit at their minimums, a 5 second dose at 00:00 on the 1st, so do not skip this step.
+
+The dose duration is capped at 290 seconds so the whole dose, including the 5 second settle, stays under the relay's 300 second auto off and the automation's 6 minute cutoff. The day of month is capped at 28 so the dose runs every month, February included.
 
 ## What gets created
 
@@ -60,16 +74,19 @@ After the restart:
 | Entity | Purpose |
 |---|---|
 | `input_number.drainflo_doses_remaining` | Open loop dose budget, 16 per gallon |
+| `input_number.drainflo_dose_seconds` | Pump run time per dose, i.e. the calibration number. 5 to 290 s |
+| `input_number.drainflo_dose_day` | Day of month the dose runs on. 1 to 28 |
 | `input_boolean.drainflo_pump_fault` | Drives the fault card, does not self clear |
 | `input_boolean.drainflo_refill_active` | Drives the refill card |
 | `input_datetime.drainflo_refill_snooze_until` | 7 day snooze deadline |
 | `input_datetime.drainflo_next_dose` | Display only readout |
+| `input_datetime.drainflo_dose_time` | Time of day the dose runs |
 
 **Scripts**
 
 | Entity | Purpose |
 |---|---|
-| `script.drainflo_run_dose` | The whole dose: reachability check, pump on, verification, timed run, pump off, counter decrement, notification. **The only place the calibration number lives.** Called by the scheduled dose and by a manual run |
+| `script.drainflo_run_dose` | The whole dose: reachability check, pump on, verification, timed run, pump off, counter decrement, notification. **Reads `input_number.drainflo_dose_seconds` for the run time**, so that helper is the only place the calibration number lives. Called by the scheduled dose and by a manual run |
 | `script.drainflo_dose_complete` | Updates the next dose readout, logs |
 | `script.drainflo_refilled` | Resets the budget to 16 |
 | `script.drainflo_refill_snooze` | Pushes the snooze out 7 days |
