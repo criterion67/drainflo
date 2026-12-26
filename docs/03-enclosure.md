@@ -2,6 +2,8 @@
 
 Three printed parts. The box holds the relay, the lid carries the pump, and the badge is decorative.
 
+The box is a remix of [Shelly Junction Box by Tempus](https://makerworld.com/en/models/586481-shelly-junction-box), which is based on [this Shelly Plus 1PM junction box](https://www.printables.com/model/405206-shelly-plus-1pm-junction-box) on Printables. The box and lid files are licensed CC BY-NC-SA 4.0, so please do not sell them. See [cad/LICENSE.md](../cad/LICENSE.md).
+
 ## Files
 
 | Part | Download | What it is |

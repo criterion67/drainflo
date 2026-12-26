@@ -105,16 +105,19 @@ If you want a device side watchdog, either run the relay on WiFi as well as Zigb
 
 ---
 
+## Credits
+
+The printed enclosure is a remix of [Shelly Junction Box by Tempus](https://makerworld.com/en/models/586481-shelly-junction-box) on MakerWorld, which is based on [this Shelly Plus 1PM junction box](https://www.printables.com/model/405206-shelly-plus-1pm-junction-box) on Printables. For DrainFlo the box was made taller, a barrel jack mount was added, and a new lid was made to carry the pump. Thanks to both designers.
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+| What | License |
+|---|---|
+| Enclosure box and lid files in `cad/` | [CC BY-NC-SA 4.0](cad/LICENSE.md). Free to print, share and modify with credit, not for commercial use |
+| Everything else, including the code, docs and badge | MIT. See [LICENSE](LICENSE) |
 
 ## Disclaimer
 
 DrainFlo is an independent, non commercial, open source project. It is not affiliated with, endorsed by, sponsored by, or connected to any commercial product, company or brand. Any similarity between this project's name and any trademark is unintentional and no association is implied.
 
 Nothing is sold here and no money changes hands. The repository contains documentation and design files, published freely for anyone who wants to build their own.
-
-## Use of AI
-
-Portions of this project were developed utilizing AI assistance. The concept, design, physical build and all testing are mine, and all measurements in these docs came off my own bench.
